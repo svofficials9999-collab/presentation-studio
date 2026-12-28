@@ -500,9 +500,13 @@ function setLang(l) {
   if (!$('#view-edit').classList.contains('hide')) { renderEdit(); return; }
   renderHome();
 }
+var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MON_TE = ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జులై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'];
 function fmtDate(ts) {
-  try { return new Date(ts).toLocaleDateString(APP.lang === 'te' ? 'te-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
-  catch (e) { return ''; }
+  var d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  var day = d.getDate(), m = d.getMonth(), y = d.getFullYear();
+  return APP.lang === 'te' ? day + ' ' + MON_TE[m] + ' ' + y : day + ' ' + MON_EN[m] + ' ' + y;
 }
 function renderHome() {
   var list = APP.data.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
