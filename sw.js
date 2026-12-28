@@ -1,5 +1,5 @@
 /* SV PRIME STUDIO service worker - Created by D. Srinivas */
-var CACHE = 'svps-v1';
+var CACHE = 'svps-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './logo.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
