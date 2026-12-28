@@ -1,0 +1,16 @@
+{
+  "name": "SV PRIME STUDIO - Project Presentations",
+  "short_name": "SV Studio",
+  "description": "Turn project facts into a client presentation, a one-page report or a channel-partner pitch deck. Created by D. Srinivas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "en",
+  "icons": [
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
