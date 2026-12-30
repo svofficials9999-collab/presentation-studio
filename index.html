@@ -480,6 +480,8 @@ function blankProject() {
 function load() {
   try { APP.data = JSON.parse(localStorage.getItem(APP.key) || '[]'); } catch (e) { APP.data = []; }
   if (!Array.isArray(APP.data)) APP.data = [];
+  /* the Supraja demo deck must stay free of his name and phone, including projects saved earlier */
+  APP.data.forEach(function (pp) { if (pp && pp.demo) pp.noContact = true; });
 }
 function save() {
   try { localStorage.setItem(APP.key, JSON.stringify(APP.data)); }
@@ -847,11 +849,12 @@ function brandOf(p) {
 }
 function contactOf(p) {
   var b = brandOf(p), me = p.me || {};
+  var show = p.credit && !p.noContact;   /* noContact: the deck carries no personal name and no phone */
   return {
-    person: p.credit ? (me.name || 'D. Srinivas') : '',
-    role: p.credit ? (me.role || 'Real Estate Consultant') : '',
+    person: show ? (me.name || 'D. Srinivas') : '',
+    role: show ? (me.role || 'Real Estate Consultant') : '',
     name: b.name,
-    phone: p.credit ? (me.phone || '') : '',
+    phone: show ? (me.phone || '') : '',
     email: p.credit ? (me.email || '') : ''
   };
 }
@@ -873,6 +876,9 @@ function nvCell(label, val, src, cls) {
   return h + '</div>';
 }
 function cell(p, k, label) { return nvCell(label, p.v[k], p.src[k]); }
+/* price, payment plan, possession and other charges print only when a source is attached */
+var SRC_REQ = { price: 1, payment: 1, possession: 1, extras: 1 };
+function cellR(p, k, label) { return nvCell(label, (SRC_REQ[k] && !(p.src[k] || '').trim()) ? '' : p.v[k], p.src[k]); }
 function lines(txt) {
   return String(txt || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
 }
@@ -921,7 +927,7 @@ function deckClient(p) {
   S.push({ kicker: t('snap'), title: p.v.name || t('snap'), html:
     '<div class="kv">' + cell(p, 'builder', L('Developer', 'డెవలపర్')) + cell(p, 'location', L('Location', 'లొకేషన్')) +
     cell(p, 'extent', L('Extent', 'విస్తీర్ణం')) + cell(p, 'units', L('Units', 'యూనిట్లు')) +
-    cell(p, 'sizes', t('sizes')) + cell(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' +
+    cell(p, 'sizes', t('sizes')) + cellR(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' +
     (p.lists.highlights ? '<h3 style="margin-top:12px">' + esc(L('Why buy', 'ఎందుకు కొనాలి')) + '</h3><ul>' + lines(p.lists.highlights).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') });
 
   S.push({ kicker: t('loc'), title: t('loc'), html:
@@ -930,13 +936,13 @@ function deckClient(p) {
 
   S.push({ kicker: t('legalT'), title: t('legalT'), html:
     '<div class="kv">' + cell(p, 'rera', t('reraNo')) + cell(p, 'rera_valid', t('valid')) + '</div>' +
-    '<div class="kv" style="margin-top:8px">' + cell(p, 'approval', t('approval')) + cell(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' +
+    '<div class="kv" style="margin-top:8px">' + cell(p, 'approval', t('approval')) + cellR(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' +
     (p.v.approval_note ? '<p class="note" style="margin-top:8px">' + esc(p.v.approval_note) + '</p>' : '') +
     '<p class="note">' + esc(t('nvLine')) + '</p>' });
 
   S.push({ kicker: t('sizeT'), title: t('sizeT'), html:
-    '<div class="kv">' + cell(p, 'sizes', t('sizes')) + cell(p, 'price', t('price')) + '</div>' +
-    '<div class="kv" style="margin-top:8px">' + cell(p, 'payment', L('Payment plan', 'పేమెంట్ ప్లాన్')) + cell(p, 'extras', L('Other charges', 'ఇతర ఖర్చులు')) + '</div>' });
+    '<div class="kv">' + cell(p, 'sizes', t('sizes')) + cellR(p, 'price', t('price')) + '</div>' +
+    '<div class="kv" style="margin-top:8px">' + cellR(p, 'payment', L('Payment plan', 'పేమెంట్ ప్లాన్')) + cellR(p, 'extras', L('Other charges', 'ఇతర ఖర్చులు')) + '</div>' });
 
   var am = lines(p.lists.amenities);
   S.push({ kicker: t('amT'), title: t('amT'), html:
@@ -979,7 +985,7 @@ function deckReport(p) {
     '<div style="font-size:9px;color:#7b8798;letter-spacing:.8px">' + esc(L('PROJECT REPORT', 'ప్రాజెక్ట్ రిపోర్ట్')) + ' · ' + esc(fmtDate(Date.now())) + '</div></div></div>';
   h += '<table class="t"><tbody>';
   rows.forEach(function (r) {
-    var v = (p.v[r[0]] || '').trim(), s = (p.src[r[0]] || '').trim();
+    var s = (p.src[r[0]] || '').trim(), v = (SRC_REQ[r[0]] && !s ? '' : (p.v[r[0]] || '')).trim();
     h += '<tr><th style="width:32%">' + esc(r[1]) + '</th><td>' +
       (v ? esc(v) + (s ? '<div class="srcblock">' + esc(t('srcN')) + ': ' + esc(shortUrl(s)) + '</div>' : '<div class="srcblock" style="color:#b06f00">' + esc(t('noSrc')) + '</div>')
          : '<span class="badge">' + esc(t('nv')) + '</span>' + (s ? '<div class="srcblock">' + esc(shortUrl(s)) + '</div>' : '')) + '</td></tr>';
@@ -1001,7 +1007,7 @@ function deckReport(p) {
     h += '<h3 style="margin-top:8px;font-size:11px">' + esc(t('sourcesT')) + '</h3><div class="srcblock">' +
       p.sources.filter(function (s) { return s.url; }).map(function (s, i) { return (i + 1) + '. ' + esc(s.label || '') + ' — ' + esc(s.url); }).join('<br>') + '</div>';
   }
-  h += '<div class="cta" style="margin-top:8px">' + (c.phone ? '<a href="tel:+91' + esc(String(c.phone).replace(/\D/g, '').slice(-10)) + '">' + esc(t('callNow')) + ' ' + esc(c.phone) + '</a>' : '') + '</div>';
+  if (c.phone) h += '<div class="cta" style="margin-top:8px">' + (c.phone ? '<a href="tel:+91' + esc(String(c.phone).replace(/\D/g, '').slice(-10)) + '">' + esc(t('callNow')) + ' ' + esc(c.phone) + '</a>' : '') + '</div>';
   return [{ cls: 'rpt', kicker: '', title: p.v.name || t('reportT'), html: h }];
 }
 
@@ -1020,8 +1026,8 @@ function deckPitch(p) {
   S.push({ kicker: t('buyT'), title: t('buyT'), html:
     (lines(p.lists.buyers).length ? '<ul>' + lines(p.lists.buyers).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="note">' + esc(t('nvLine')) + '</p>') });
   S.push({ kicker: t('invT'), title: t('invT'), html:
-    '<div class="kv">' + cell(p, 'price', t('price')) + cell(p, 'payment', L('Payment plan', 'పేమెంట్ ప్లాన్')) + '</div>' +
-    '<div class="kv" style="margin-top:8px">' + cell(p, 'extras', L('Other charges', 'ఇతర ఖర్చులు')) + cell(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' });
+    '<div class="kv">' + cellR(p, 'price', t('price')) + cellR(p, 'payment', L('Payment plan', 'పేమెంట్ ప్లాన్')) + '</div>' +
+    '<div class="kv" style="margin-top:8px">' + cellR(p, 'extras', L('Other charges', 'ఇతర ఖర్చులు')) + cellR(p, 'possession', L('Possession', 'పజెషన్')) + '</div>' });
   S.push({ kicker: t('supT'), title: t('supT'), html:
     (lines(p.lists.support).length ? '<ul>' + lines(p.lists.support).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="note">' + esc(L('Not entered yet — commission, site-visit support and material are left blank, not guessed.', 'ఇంకా ఇవ్వలేదు — కమిషన్, సైట్ విజిట్ సపోర్ట్, మెటీరియల్ ఖాళీగా ఉన్నాయి, ఊహించలేదు.')) + '</p>') });
   S.push({ kicker: t('nextT'), title: t('contactMe'), html: contactBlock(p) });
@@ -1064,11 +1070,16 @@ function deckText(p, mode) {
   var b = brandOf(p), c = contactOf(p), out = [];
   out.push((p.v.name || '') + (p.v.phase ? ' — ' + p.v.phase : ''));
   out.push((p.v.location || ''));
-  var add = function (label, k) { if (p.v[k]) out.push(label + ': ' + p.v[k] + (p.src[k] ? ' (' + shortUrl(p.src[k]) + ')' : ' (source not given)')); };
+  var add = function (label, k) {
+    var v = p.v[k], sr = (p.src[k] || '').trim();
+    if (!v) return;
+    if (SRC_REQ[k] && !sr) { out.push(label + ': ' + t('nv')); return; }   /* unverified price/plan/possession is never printed */
+    out.push(label + ': ' + v + (sr ? ' (' + shortUrl(sr) + ')' : ' (source not given)'));
+  };
   add(L('RERA', 'RERA'), 'rera'); add(L('Validity', 'చెల్లుబాటు'), 'rera_valid'); add(L('Approval', 'అనుమతి'), 'approval');
   add(L('Extent', 'విస్తీర్ణం'), 'extent'); add(L('Units', 'యూనిట్లు'), 'units'); add(L('Sizes', 'సైజులు'), 'sizes'); add(L('Price', 'ధర'), 'price');
   if (c.phone) out.push(c.person + ' · +91 ' + c.phone);
-  out.push(t('createdBy') + ' ' + (p.me.name || 'D. Srinivas'));
+  out.push(t('createdBy') + ' ' + (p.noContact ? brandOf(p).name : (p.me.name || 'D. Srinivas')));
   return out.filter(Boolean).join('\n');
 }
 /* ---------------- share / download ---------------- */
@@ -1118,6 +1129,7 @@ function downloadDeck() {
 function demoProject() {
   var p = blankProject();
   p.demo = true;
+  p.noContact = true;   /* his rule: the Supraja CP deck carries no name and no phone */
   p.brand = 'client';
   p.client = { name: 'Sri Supraja Infracon', phone: '', email: '', logo: '' };
   p.demoLogo = DEMO_IMG.logo || '';
