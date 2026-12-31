@@ -371,6 +371,12 @@ body:before{opacity:.028; mix-blend-mode:multiply}
 .btn.sm{min-height:42px; font-size:11.5px; padding:0 12px; border-radius:7px; letter-spacing:.02em}
 .btn.danger{border-color:rgba(158,50,39,.35); color:#9E3227}
 .btnrow{gap:8px}
+@media(max-width:560px){
+  .btnrow{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .btnrow > .btn{width:100%; padding:0 10px}
+  .btnrow > .btn:first-child{grid-column:1 / -1}
+  .btnrow > .btn:last-child:nth-child(odd){grid-column:1 / -1}
+}
 body.te .btn{font-family:var(--f-te-body); font-size:13px}
 
 /* ---------- surfaces ---------- */
