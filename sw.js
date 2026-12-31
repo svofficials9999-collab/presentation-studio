@@ -1,6 +1,6 @@
 /* SV PRIME STUDIO service worker - Created by D. Srinivas */
-var CACHE = 'svps-v3';
-var SHELL = ['./', './index.html', './manifest.webmanifest', './logo.png'];
+var CACHE = 'svps-v4';
+var SHELL = ['./', './index.html', './manifest.webmanifest', './logo.png', './fonts/fraunces-latin.woff2', './fonts/dmsans-latin.woff2', './fonts/notoseriftelugu-telugu.woff2', './fonts/telugu-telugu.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
