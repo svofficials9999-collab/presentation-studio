@@ -13,7 +13,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.url.indexOf('http') !== 0) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (r) {
+    e.respondWith(fetch(new Request(req.url, { cache: 'reload', credentials: 'same-origin' })).then(function (r) {
       var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', cp); }); return r;
     }).catch(function () { return caches.match('./index.html'); }));
     return;
